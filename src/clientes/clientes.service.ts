@@ -18,7 +18,7 @@ export class ClientesService {
     });
 
     if (!cliente) {
-      throw new NotFoundException(`Cliente con ID:${id} no se encutra`);
+      throw new NotFoundException(`Cliente con ID:${id} no se encuentra`);
     }
 
     return cliente;
@@ -38,15 +38,18 @@ export class ClientesService {
     id: number,
     data: ActualizarClienteDto,
   ): Promise<Clientes> {
-    try {
-      const cliente = this.prisma.clientes.update({
-        where: { id },
-        data,
-      });
-      return cliente;
-    } catch (error) {
-      throw new NotFoundException(`cliente con Id:${id} no encontrado`);
+    const cliente = await this.prisma.clientes.findUnique({
+      where: { id },
+    });
+
+    if (!cliente) {
+      throw new NotFoundException(`Cliente con ID:${id} no encontrado`);
     }
+
+    return this.prisma.clientes.update({
+      where: { id },
+      data,
+    });
   }
 
   async borrarCliente(id: number): Promise<Clientes> {

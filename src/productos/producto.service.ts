@@ -39,14 +39,15 @@ export class ProductosService {
     id: number,
     data: ActualizarProductoDto,
   ): Promise<Productos> {
-    try {
-      return this.prisma.productos.update({
-        where: { id },
-        data,
-      });
-    } catch (error) {
-      throw new NotFoundException(`producto con ID:${id} no encontrado`);
+    const producto = await this.prisma.productos.findUnique({ where: { id } });
+    if (!producto) {
+      throw new NotFoundException(`Producto con ID:${id} no encontrado`);
     }
+
+    return this.prisma.productos.update({
+      where: { id },
+      data,
+    });
   }
 
   async borrarProducto(id: number): Promise<Productos> {
@@ -55,7 +56,7 @@ export class ProductosService {
         where: { id },
       });
     } catch (error) {
-      throw new NotFoundException(`Producto con ID$:${id} no encontrado`);
+      throw new NotFoundException(`Producto con ID:${id} no encontrado`);
     }
   }
 }

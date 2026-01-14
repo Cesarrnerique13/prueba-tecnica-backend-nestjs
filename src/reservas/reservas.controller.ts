@@ -29,4 +29,10 @@ export class ReservasController {
   ) {
     return this.reservasService.actualizarTotalReserva(id, Data.total);
   }
+
+  @Post('/:id/cancelar')
+  @HttpCode(200)
+  async cancelarReserva(@Param('id', ParseIntPipe) id: number) {
+    return await this.reservasService.cancelarReserva(id);
+  }
 }

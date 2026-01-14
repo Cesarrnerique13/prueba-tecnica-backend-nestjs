@@ -123,7 +123,7 @@ export class ReservasService {
 
         await this.prisma.cuotas.update({
           where: { id: cuotasPendientes[i].id },
-          data: { monto: monto + cuotasPendientes[i].montoPagado },
+          data: { monto: cuotasPendientes[i].montoPagado + monto },
         });
 
         acumulado += monto;
@@ -135,5 +135,28 @@ export class ReservasService {
       data: { total: nuevoTotal },
       include: { cuotas: true },
     });
+  }
+
+  async cancelarReserva(id: number) {
+    const reserva = await this.prisma.reservas.findUnique({
+      where: { id },
+    });
+
+    if (!reserva) {
+      throw new NotFoundException('Esta reserva no existe');
+    }
+
+    if (reserva.estado === 'CANCELADA') {
+      throw new BadRequestException('La reserva ya está cancelada');
+    }
+
+    await this.prisma.reservas.update({
+      where: { id },
+      data: { estado: 'CANCELADA' },
+    });
+
+    return {
+      message: 'Reserva cancelada exitosamente',
+    };
   }
 }

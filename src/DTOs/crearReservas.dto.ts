@@ -1,7 +1,8 @@
 import { ArrayNotEmpty, IsArray, IsInt, IsNumber, Min } from 'class-validator';
 
 export class CrearReservasDto {
-  @IsNumber()
+  @IsInt()
+  @Min(1)
   clienteId: number;
 
   @IsArray()

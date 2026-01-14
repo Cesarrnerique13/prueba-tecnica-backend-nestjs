@@ -1,7 +1,7 @@
-import { IsNumber, Min } from 'class-validator';
+import { IsNotEmpty, IsNumber } from 'class-validator';
 
 export class ActualizarTotalReserva {
   @IsNumber()
-  @Min(0)
+  @IsNotEmpty()
   total: number;
 }
