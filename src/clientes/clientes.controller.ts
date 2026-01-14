@@ -20,7 +20,7 @@ export class ClientesController {
   @Get()
   @HttpCode(200)
   async todosClientes() {
-    return this.clienteService.todosCleintes();
+    return this.clienteService.todosClientes();
   }
 
   @Get('/:id')

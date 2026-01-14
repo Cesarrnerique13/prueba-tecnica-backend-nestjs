@@ -18,6 +18,9 @@ model Clientes {
   nombre String
   email String @unique
   activo Boolean @default(true)
+  reservas Reservas[]
+
+  @@map("clientes")
 
 }
 
@@ -25,6 +28,8 @@ model Productos {
   id Int @id @default(autoincrement())
   nombre String
   precio Float
+
+  @@map("productos")
 }
 
 enum EstadoReserva {
@@ -39,9 +44,13 @@ model Reservas {
   clienteId Int
   createdAt DateTime @default(now())
   productosIds Int[]
-  cantidadCoutas Int
+  cantidadCuotas Int
+
+  cliente Clientes   @relation(fields: [clienteId], references: [id])
+  cuotas  Cuotas[]
 
   @@index([clienteId])
+  @@map("reservas")
 }
 
 model Cuotas {
@@ -51,6 +60,8 @@ model Cuotas {
   monto   Float
   pagado Boolean @default(false)
   montoPagado Float @default(0)
+
+  reserva Reservas @relation(fields: [reservaId], references: [id])
 
   @@index([reservaId])
 }
