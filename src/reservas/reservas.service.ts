@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Reservas, Productos, Cuotas } from '@prisma/client';
 import { CrearReservasDto } from 'src/DTOs/crearReservas.dto';
 import { ReservaResponseDto } from 'src/DTOs/reservaRepuesta.dto';
@@ -62,5 +66,74 @@ export class ReservasService {
       ...reserva,
       cuotas: cuotasCreadas,
     } as ReservaResponseDto;
+  }
+
+  async actualizarTotalReserva(
+    id: number,
+    nuevoTotal: number,
+  ): Promise<Reservas> {
+    const reserva = await this.prisma.reservas.findUnique({
+      where: { id },
+      include: { cuotas: true },
+    });
+
+    if (!reserva) {
+      throw new NotFoundException(`Reserva con ID ${id} no encontrada`);
+    }
+
+    const totalPagado = reserva.cuotas.reduce(
+      (sum, cuota) => sum + cuota.montoPagado,
+      0,
+    );
+    if (nuevoTotal < totalPagado) {
+      throw new BadRequestException(
+        `El nuevo total no puede ser menor que el total pagado (${totalPagado})`,
+      );
+    }
+
+    const cuotasPendientes = reserva.cuotas.filter((c) => !c.pagado);
+    if (cuotasPendientes.length === 0) {
+      if (nuevoTotal > reserva.total) {
+        const diferencia = nuevoTotal - reserva.total;
+        await this.prisma.cuotas.create({
+          data: {
+            reservaId: reserva.id,
+            monto: diferencia,
+            numero: reserva.cuotas.length + 1,
+          },
+        });
+      }
+    } else {
+      const nuevoTotalPendiente = nuevoTotal - totalPagado;
+
+      if (nuevoTotalPendiente < 0) {
+        throw new BadRequestException('Error al redistribuir cuotas');
+      }
+
+      const cuotaBase = parseFloat(
+        (nuevoTotalPendiente / cuotasPendientes.length).toFixed(2),
+      );
+      let acumulado = 0;
+
+      for (let i = 0; i < cuotasPendientes.length; i++) {
+        let monto = cuotaBase;
+        if (i === cuotasPendientes.length - 1) {
+          monto = parseFloat((nuevoTotalPendiente - acumulado).toFixed(2));
+        }
+
+        await this.prisma.cuotas.update({
+          where: { id: cuotasPendientes[i].id },
+          data: { monto: monto + cuotasPendientes[i].montoPagado },
+        });
+
+        acumulado += monto;
+      }
+    }
+
+    return this.prisma.reservas.update({
+      where: { id: reserva.id },
+      data: { total: nuevoTotal },
+      include: { cuotas: true },
+    });
   }
 }

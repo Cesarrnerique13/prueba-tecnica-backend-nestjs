@@ -1,11 +1,4 @@
-import {
-  ArrayNotEmpty,
-  IsArray,
-  IsInt,
-  IsNumber,
-  IsOptional,
-  Min,
-} from 'class-validator';
+import { ArrayNotEmpty, IsArray, IsInt, IsNumber, Min } from 'class-validator';
 
 export class CrearReservasDto {
   @IsNumber()

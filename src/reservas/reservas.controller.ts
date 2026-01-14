@@ -1,6 +1,15 @@
-import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { ReservasService } from './reservas.service';
 import { CrearReservasDto } from 'src/DTOs/crearReservas.dto';
+import { ActualizarTotalReserva } from 'src/DTOs/actualizarReserva.dto';
 
 @Controller('reservas')
 export class ReservasController {
@@ -10,5 +19,14 @@ export class ReservasController {
   @HttpCode(201)
   async crearReserva(@Body() data: CrearReservasDto) {
     return this.reservasService.crearReserva(data);
+  }
+
+  @Patch('/:id/total')
+  @HttpCode(200)
+  async actualizarTotalReseva(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() Data: ActualizarTotalReserva,
+  ) {
+    return this.reservasService.actualizarTotalReserva(id, Data.total);
   }
 }
