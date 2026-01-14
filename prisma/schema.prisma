@@ -1,0 +1,56 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Clientes {
+  id  Int @id @default(autoincrement())
+  nombre String
+  email String @unique
+  activo Boolean @default(true)
+
+}
+
+model Productos {
+  id Int @id @default(autoincrement())
+  nombre String
+  precio Float
+}
+
+enum EstadoReserva {
+  ACTIVA
+  CANCELADA
+}
+
+model Reservas {
+  id Int @id @default(autoincrement())
+  total Float
+  estado EstadoReserva @default(ACTIVA)
+  clienteId Int
+  createdAt DateTime @default(now())
+  productosIds Int[]
+  cantidadCoutas Int
+
+  @@index([clienteId])
+}
+
+model Cuotas {
+  id Int @id @default(autoincrement())
+  reservaId Int 
+  numero  Int
+  monto   Float
+  pagado Boolean @default(false)
+  montoPagado Float @default(0)
+
+  @@index([reservaId])
+}
